@@ -6,6 +6,8 @@ The word count is not the same algorithm Canvas uses, but it is pretty close. Ch
 
 It only counts words. It does not judge quality or relevance.
 
+> **New here, or not a programmer?** Follow the [step-by-step walkthrough](WALKTHROUGH.md). It covers everything from installing Python to posting grades. The rest of this page is a shorter reference.
+
 ## How to run it
 
 A run previews what it would do and posts nothing. Grades are posted only when you add `--live`.
@@ -78,6 +80,7 @@ The run ends with a summary of the counts and the time taken.
 
 | File | Contents |
 |------|----------|
+| `WALKTHROUGH.md` | Step-by-step setup and grading guide for non-programmers |
 | `autograder.py` | The whole script |
 | `test_autograder.py` | Tests for word counting, link parsing, and grading requests |
 | `requirements.txt` | Python packages to install |
