@@ -3,14 +3,14 @@ id: 005
 title: requirements.txt
 area: infra
 priority: low
-status: open
+status: done
 ---
 
 # requirements.txt
 
 ## Context
 
-Dependencies are only listed as `pip install` commands in the README.
+Dependencies were only listed as `pip install` commands in the README.
 
 ## Acceptance criteria
 

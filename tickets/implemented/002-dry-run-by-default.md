@@ -3,14 +3,14 @@ id: 002
 title: Dry run by default
 area: cli
 priority: high
-status: open
+status: done
 ---
 
 # Dry run by default
 
 ## Context
 
-Whether grades are posted depends on the `DRY_RUN` constant in `autograder.py`. It is easy to leave it set to `False` and post real grades by accident.
+Whether grades were posted depended on the `DRY_RUN` constant in `autograder.py`. It was easy to leave it set to `False` and post real grades by accident.
 
 ## Acceptance criteria
 

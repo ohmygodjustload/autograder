@@ -14,17 +14,18 @@ Status values: `open`, `in_progress`, `done`.
 
 ## Implemented
 
-None yet.
+| ID | Title | Area | Priority |
+|----|-------|------|----------|
+| [001](implemented/001-command-line-arguments.md) | Command-line arguments and assignment URL | cli | high |
+| [002](implemented/002-dry-run-by-default.md) | Dry run by default | cli | high |
+| [004](implemented/004-readme-and-docstrings.md) | README refresh and docstrings | docs | high |
+| [005](implemented/005-requirements-file.md) | requirements.txt | infra | low |
 
 ## Unimplemented: concrete
 
 | ID | Title | Area | Priority | Plan |
 |----|-------|------|----------|------|
-| [001](unimplemented/concrete/001-command-line-arguments.md) | Command-line arguments and assignment URL | cli | high | none |
-| [002](unimplemented/concrete/002-dry-run-by-default.md) | Dry run by default | cli | high | none |
 | [003](unimplemented/concrete/003-config-file.md) | Config file for usual settings | config | medium | none |
-| [004](unimplemented/concrete/004-readme-and-docstrings.md) | README refresh and docstrings | docs | high | none |
-| [005](unimplemented/concrete/005-requirements-file.md) | requirements.txt | infra | low | none |
 | [006](unimplemented/concrete/006-run-log.md) | Log file for each run | logging | medium | none |
 
 ## Unimplemented: future
@@ -37,9 +38,5 @@ Plan each ticket right before building it, so the plan reflects the code as it i
 
 | Step | Ticket | Why here |
 |------|--------|----------|
-| 1 | 002 | Safety first: the script currently posts real grades unless `DRY_RUN` is edited. |
-| 2 | 005 | Very small, and makes setup one command. |
-| 3 | 001 | Removes the need to edit code for each assignment. Extends the argument parser from 002. |
-| 4 | 003 | Defaults that the arguments from 001 can override. |
-| 5 | 006 | Builds on the settled run options. |
-| 6 | 004 | Documents how things work once the changes above are in. |
+| 1 | 006 | A run log helps if a student disputes a grade. The command-line options it would record are already in place. |
+| 2 | 003 | Optional. Defaults that `--min-words` and `--points` can still override. |
