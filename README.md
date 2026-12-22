@@ -1,8 +1,28 @@
 # Canvas Autograder
 
-Automatically grades Canvas LMS assignments based on a minimum word count. Fetches all submissions for a given assignment, counts words in each submission body, and posts a grade for any submission that meets the threshold.
+**This is a very custom tool.** It was built to grade Canvas discussion posts by word count: every post with at least a minimum number of words gets a set score. It saves a TA from opening each one to check its length, but it may need changes to suit other kinds of grading.
 
-## Setup
+The word count is not the same algorithm Canvas uses, but it is pretty close. Check any post near the minimum by hand.
+
+It only counts words. It does not judge quality or relevance.
+
+> **Before you run it:** check `DRY_RUN` near the top of `autograder.py`. When it is `False`, the script posts real grades to Canvas. Set it to `True` to preview first.
+
+## How it works
+
+1. Fetches every submission for one assignment.
+2. Counts the words in each text submission.
+3. Posts the score for each one that meets the minimum.
+
+## Quick start
+
+1. Set `DRY_RUN = True` and the course and assignment IDs in `autograder.py`.
+2. Run `python autograder.py` and read through the output.
+3. If it looks right, set `DRY_RUN = False` and run it again.
+
+## First-time setup
+
+You need Python 3 and a Canvas account that is allowed to grade in the course.
 
 1. **Install dependencies:**
 
@@ -10,48 +30,65 @@ Automatically grades Canvas LMS assignments based on a minimum word count. Fetch
    pip install requests python-dotenv
    ```
 
-2. **Configure your Canvas API token:**
+2. **Create your own Canvas API token.** In Canvas, go to **Account > Settings** and choose **+ New Access Token**.
 
-   Create a `.env` file in the project root (already gitignored):
+3. **Save the token** in a file named `.env` in the project folder:
 
    ```
    CANVAS_TOKEN=your_canvas_api_token_here
    ```
 
-   The script loads this automatically on startup — no shell setup needed.
+   The token gives access to your Canvas account. Don't share it or commit it (`.env` is already gitignored). If you were handed this project with a `.env` file in it, delete that file and create your own.
 
-3. **Edit `autograder.py`** to set your course and assignment:
+## Settings
 
-   ```python
-   COURSE_ID = 831226
-   ASSIGNMENT_ID = 9754940
-   WORD_COUNT_MIN = 100
-   SCORE_TO_GIVE = 1
-   ```
+Edit these at the top of `autograder.py`:
 
-## Usage
+| Setting | Meaning |
+|---------|---------|
+| `CANVAS_DOMAIN` | Your school's Canvas address |
+| `COURSE_ID` | The course to grade |
+| `ASSIGNMENT_ID` | The assignment to grade |
+| `WORD_COUNT_MIN` | Fewest words that earn the score |
+| `SCORE_TO_GIVE` | Points posted for a passing submission |
+| `DRY_RUN` | `True` previews, `False` posts grades |
 
-**Dry run** (prints what would happen, posts no grades):
-
-Set `DRY_RUN = True` in `autograder.py`, then:
+Both IDs are in the assignment's web address:
 
 ```
-python autograder.py
+https://uwlac.instructure.com/courses/<COURSE_ID>/assignments/<ASSIGNMENT_ID>
 ```
 
-**Live run** (actually posts grades to Canvas):
+The script prints the assignment name when it starts. Check that it is the one you meant.
 
-Set `DRY_RUN = False`, then run the same command. Already-graded submissions are automatically skipped, so the script is safe to re-run.
+## What to expect
 
-## Word Counting
+- **Already graded submissions are skipped**, so it is safe to run again, for example after late work comes in. It will not change an existing grade.
+- **Submissions under the minimum are left ungraded**, not given a zero. Review those by hand.
+- **Only text typed into Canvas is counted.** File uploads and links count as 0 words, as do students who have not submitted.
+- **Due dates are ignored.** Late submissions are graded like any other.
+- **A failed grade post is retried** when it is a network problem such as a timeout (3 attempts). If it still fails, the script moves on to the next student. Running it again will pick up anyone still ungraded.
+- **Fetching is not retried.** If it fails or times out, run the script again.
+- **In a dry run**, the lines and totals that say "Graded" mean "would grade". Nothing is posted.
 
-A submission earns a grade if it contains at least `WORD_COUNT_MIN` words. The word counter:
+The run ends with a summary of the counts and the time taken.
 
-- Strips HTML tags (Canvas submissions are HTML)
-- Decodes HTML entities (`&amp;`, `&nbsp;`, etc.)
-- Removes URLs so they don't inflate the count
-- Counts only tokens containing at least one alphanumeric character (filters out stray punctuation)
-- Treats hyphenated words (e.g. "well-known") as a single word
+## Word counting
+
+- HTML tags are removed (Canvas submissions are HTML)
+- HTML entities (`&amp;`, `&nbsp;`, etc.) are decoded
+- URLs are removed so they don't inflate the count
+- Only tokens with at least one letter, number or underscore count
+- Hyphenated words such as "well-known" count as one word
+- Text written without spaces between words, such as Chinese, is undercounted
+
+## Project layout
+
+| File | Contents |
+|------|----------|
+| `autograder.py` | The whole script |
+| `test_autograder.py` | Tests for word counting |
+| `tickets/` | Planned improvements; start with `tickets/README.md` |
 
 ## Tests
 
@@ -60,4 +97,4 @@ pip install pytest
 python -m pytest test_autograder.py -v
 ```
 
-Tests cover edge cases including empty input, HTML stripping, URL removal, punctuation filtering, whitespace handling, and non-English characters.
+The tests cover word counting only. They do not contact Canvas, and fetching, grading and retries are not tested.

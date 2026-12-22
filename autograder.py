@@ -11,8 +11,8 @@ CANVAS_DOMAIN = "https://uwlac.instructure.com"
 
 ACCESS_TOKEN = os.environ["CANVAS_TOKEN"]
 
-COURSE_ID = 831226
-ASSIGNMENT_ID = 9754931
+COURSE_ID = 870272
+ASSIGNMENT_ID = 10548552
 
 WORD_COUNT_MIN = 100
 SCORE_TO_GIVE = 1
@@ -20,7 +20,16 @@ SCORE_TO_GIVE = 1
 base_url = f"{CANVAS_DOMAIN}/api/v1"
 headers = {"Authorization": f"Bearer {ACCESS_TOKEN}"}
 
-DRY_RUN = False # Set to False to actually grade submissions ,
+DRY_RUN = False  # Set to False to actually grade submissions
+
+def get_assignment_name(course_id, assignment_id):
+    url = f"{base_url}/courses/{course_id}/assignments/{assignment_id}"
+    response = requests.get(url, headers=headers, timeout=10)
+    if response.status_code == 200:
+        return response.json().get("name", "Unknown Assignment")
+    else:
+        print(f"Error fetching assignment name: {response.status_code} - {response.text}")
+        return "Unknown Assignment"
 
 def get_submissions(course_id, assignment_id):
     url = f"{base_url}/courses/{course_id}/assignments/{assignment_id}/submissions"
@@ -63,18 +72,27 @@ def grade_submission(submission, assignment_id):
     else:
         url = f"{base_url}/courses/{COURSE_ID}/assignments/{assignment_id}/submissions/{submission['user_id']}"
         grade_data = {"submission": {"posted_grade": str(SCORE_TO_GIVE)}}
-        response = requests.put(url, headers=headers, json=grade_data, timeout=10)
-        if response.status_code in (200, 201):
-            return True
-        else:
-            print(f"Error grading user {submission['user_id']}: {response.status_code} - {response.text}")
-            return False
+
+        for attempt in range(1, 4):  # 3 attempts
+            try:
+                response = requests.put(url, headers=headers, json=grade_data, timeout=30)
+                if response.status_code in (200, 201):
+                    return True
+                print(f"Error grading user {submission['user_id']}: {response.status_code} - {response.text}")
+                return False
+            except requests.exceptions.RequestException as e:
+                print(f"Attempt {attempt}/3 failed for user {submission['user_id']}: {e}")
+                if attempt < 3:
+                    time.sleep(2)
+
+        return False
 
 def main():
     total_start = time.time()
 
     print("Starting autograder...")
-    print(f"Course ID: {COURSE_ID}, Assignment ID: {ASSIGNMENT_ID}")
+    assignment_name = get_assignment_name(COURSE_ID, ASSIGNMENT_ID)
+    print(f"Grading submissions for assignment: {assignment_name} (ID: {ASSIGNMENT_ID})")
     print("Fetching submissions...")
 
     fetch_start = time.time()
